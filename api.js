@@ -3,10 +3,13 @@ window.ApiActivaciones = {
   async llamar(action, datos = {}) {
     const idToken = sessionStorage.getItem('activaciones_id_token');
     if (!idToken) throw new Error('Inicia sesión con Google para continuar.');
-    const respuesta = await fetch(ACTIVACIONES_CONFIG.apiUrl, {
-      method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+    let respuesta;
+    try { respuesta = await fetch(ACTIVACIONES_CONFIG.apiUrl, {
+      signal: controller.signal, method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
       body: JSON.stringify({...datos, action, idToken}), redirect: 'follow'
-    });
+    }); } catch(e) { throw new Error(e.name === 'AbortError' ? 'Google está tardando demasiado. Vuelve a intentarlo; una reserva enviada se recuperará sin duplicarla.' : e.message); } finally { clearTimeout(timeout); }
     if (!respuesta.ok) throw new Error('No se pudo conectar con el servidor (' + respuesta.status + ').');
     const texto = await respuesta.text();
     let res;
