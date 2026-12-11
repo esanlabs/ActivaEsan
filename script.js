@@ -240,6 +240,7 @@ function inicializarCalendario() {
   if (calendarObj) calendarObj.destroy(); 
 
   calendarObj = new FullCalendar.Calendar(calendarEl, {
+    eventDisplay: 'block',
     initialView: 'dayGridMonth',
     locale: 'es',
     contentHeight: 'auto',
